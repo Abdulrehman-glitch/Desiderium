@@ -45,7 +45,7 @@ Poetry is one continuous vertical reel, not a list of cards. Each viewport is a 
 
 ## Background imagery and adaptive contrast
 
-Images use `object-fit: cover` and remain full-bleed. Desiderium samples the displayed image at low resolution to estimate average luminance, dark and bright proportions, and a muted ambient colour. It then chooses a light or dark foreground, adjusts control surfaces, and sets the weakest scrim that meets a conservative readability threshold.
+Images use `object-fit: cover` and remain full-bleed. Desiderium samples the displayed image at low resolution to estimate average colour, luminance, and visual variation. It compares the light and dark foreground candidates against the average sample, then adapts control surfaces and the directional scrim. More varied images receive a stronger treatment; sampling failures use a conservative dark fallback.
 
 The scrim may use a directional gradient toward the text-bearing edge. It must not become a uniform black wash. A subtle ambient surface colour can appear behind loading media or at image edges during transitions.
 
@@ -64,7 +64,7 @@ One orchestrated opening carries most of the expressive motion:
 3. `Desiderium` resolves from the field;
 4. the current environment lifts through the same darkness.
 
-Memory changes use opacity and a slight scale settle, never a dramatic slide. Poetry navigation uses scroll snapping with eased focus changes. Micro-interactions stay under roughly 250 ms; the opening has no arbitrary loading delay and yields as soon as the application is ready.
+Memory changes use opacity and a slight scale settle, never a dramatic slide. Poetry navigation uses scroll snapping with eased focus changes. Micro-interactions stay under roughly 250 ms; the authored opening lasts about 2.85 seconds while the local library loads behind it, with no stock loading state or network wait.
 
 With `prefers-reduced-motion: reduce`, particles are omitted, transitions become short dissolves or immediate state changes, and smooth scrolling is disabled.
 

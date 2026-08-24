@@ -6,7 +6,7 @@ Desiderium has an executable local photograph and poetry experience. It has no t
 
 ## Local-first photograph handling
 
-A person explicitly chooses image files through the operating system picker. Desiderium reads those files, enforces a source-size limit, validates and decodes supported formats, and copies accepted bytes into its own application-data directory. The originals are not altered or deleted.
+A person explicitly chooses image files through the operating system picker. Desiderium reads those files, enforces source-size and decode limits, validates supported formats, and copies accepted bytes into its own local application-data directory. On Windows this is Local AppData rather than the roaming profile. The originals are not altered or deleted.
 
 The managed copy prevents a memory from breaking when its source file is moved. It also means removing a source photo does not automatically remove the Desiderium copy. A future in-app removal action must explain and perform deletion of both its metadata and managed copy.
 
@@ -18,7 +18,7 @@ Database files and imported memories are runtime data outside the repository and
 
 ## What leaves the device
 
-No photograph, photograph metadata, adaptive sample, or usage event leaves the device. Desiderium makes no automatic application network request. If a person intentionally follows a poetry `Source` link, the operating WebView or browser may navigate to Urdu Wikisource; that normal navigation discloses the information ordinarily sent by a browser request to that site. The source link never includes personal photograph data.
+No photograph, photograph metadata, adaptive sample, or usage event leaves the device. Desiderium makes no automatic application network request. If a person intentionally follows a poetry `Source` control, Rust maps its opaque poem ID to a fixed, allowlisted Urdu Wikisource URL and opens it in the system browser. That normal navigation discloses the information ordinarily sent by a browser request to that site. It never includes personal photograph data.
 
 ## AI providers
 

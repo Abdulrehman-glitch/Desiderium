@@ -6,7 +6,7 @@ use std::{
 };
 
 use chrono::{SecondsFormat, Utc};
-use image::{GenericImageView, ImageFormat, ImageReader};
+use image::{GenericImageView, ImageError, ImageFormat, ImageReader, Limits};
 use rusqlite::{Connection, OptionalExtension, params};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
@@ -14,6 +14,8 @@ use thiserror::Error;
 use uuid::Uuid;
 
 const MAX_SOURCE_BYTES: u64 = 100 * 1024 * 1024;
+const MAX_IMAGE_DIMENSION: u32 = 20_000;
+const MAX_DECODE_BYTES: u64 = 192 * 1024 * 1024;
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -62,6 +64,8 @@ enum ImportItemError {
     UnsupportedFormat,
     #[error("The image is corrupt or could not be decoded.")]
     InvalidImage,
+    #[error("The image exceeds Desiderium's safe image limits.")]
+    UnsafeDimensions,
     #[error("The image could not be read.")]
     Read(#[from] std::io::Error),
     #[error("The image could not be added to the local index.")]
@@ -78,6 +82,37 @@ enum IngestOutcome {
 pub struct MemoryRepository {
     database_path: PathBuf,
     library_dir: PathBuf,
+}
+
+#[derive(Debug)]
+pub(crate) struct PendingManagedFile {
+    path: PathBuf,
+    retained: bool,
+}
+
+impl PendingManagedFile {
+    pub(crate) fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            retained: false,
+        }
+    }
+
+    fn path(&self) -> &Path {
+        &self.path
+    }
+
+    fn retain(mut self) {
+        self.retained = true;
+    }
+}
+
+impl Drop for PendingManagedFile {
+    fn drop(&mut self) {
+        if !self.retained {
+            let _ = fs::remove_file(&self.path);
+        }
+    }
 }
 
 impl MemoryRepository {
@@ -180,12 +215,20 @@ impl MemoryRepository {
         }
 
         let bytes = fs::read(source)?;
-        let reader = ImageReader::new(Cursor::new(&bytes))
+        let mut reader = ImageReader::new(Cursor::new(&bytes))
             .with_guessed_format()
             .map_err(|_| ImportItemError::InvalidImage)?;
         let format = reader.format().ok_or(ImportItemError::UnsupportedFormat)?;
         let (extension, mime_type) = supported_format(format)?;
-        let image = reader.decode().map_err(|_| ImportItemError::InvalidImage)?;
+        let mut limits = Limits::default();
+        limits.max_image_width = Some(MAX_IMAGE_DIMENSION);
+        limits.max_image_height = Some(MAX_IMAGE_DIMENSION);
+        limits.max_alloc = Some(MAX_DECODE_BYTES);
+        reader.limits(limits);
+        let image = reader.decode().map_err(|error| match error {
+            ImageError::Limits(_) => ImportItemError::UnsafeDimensions,
+            _ => ImportItemError::InvalidImage,
+        })?;
         let (width, height) = image.dimensions();
 
         let sha256 = hex::encode(Sha256::digest(&bytes));
@@ -206,14 +249,13 @@ impl MemoryRepository {
         let managed_path = self.library_dir.join(&managed_filename);
         let created_managed_file = !managed_path.exists();
         if created_managed_file {
-            let temporary_path = self
-                .library_dir
-                .join(format!(".{}.importing", Uuid::new_v4()));
-            fs::write(&temporary_path, &bytes)?;
-            if let Err(error) = fs::rename(&temporary_path, &managed_path) {
-                let _ = fs::remove_file(&temporary_path);
-                return Err(ImportItemError::Read(error));
-            }
+            let pending = PendingManagedFile::new(
+                self.library_dir
+                    .join(format!(".{}.importing", Uuid::new_v4())),
+            );
+            fs::write(pending.path(), &bytes)?;
+            fs::rename(pending.path(), &managed_path)?;
+            pending.retain();
         }
 
         let id = Uuid::new_v4().to_string();

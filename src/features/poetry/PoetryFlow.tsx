@@ -11,6 +11,7 @@ import {
 import { ArrowIcon } from '../../shared/Icon';
 import { createPoetryOrder } from './ordering';
 import { poems, type PoemRecord } from './poems';
+import { desktopPoetrySourceOpener, type PoetrySourceOpener } from './source-opener';
 import './poetry-flow.css';
 
 const LAST_POEM_KEY = 'desiderium.last-poem';
@@ -18,6 +19,7 @@ const LAST_POEM_KEY = 'desiderium.last-poem';
 interface PoetryFlowProps {
   readonly onClose: () => void;
   readonly random?: () => number;
+  readonly openSource?: PoetrySourceOpener;
 }
 
 function readLastPoem(): string | null {
@@ -48,9 +50,14 @@ function orderedCollection(random: () => number): readonly PoemRecord[] {
   });
 }
 
-export function PoetryFlow({ onClose, random = Math.random }: PoetryFlowProps) {
+export function PoetryFlow({
+  onClose,
+  random = Math.random,
+  openSource = desktopPoetrySourceOpener,
+}: PoetryFlowProps) {
   const orderedPoems = useMemo(() => orderedCollection(random), [random]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [sourceError, setSourceError] = useState<string | null>(null);
   const viewportRef = useRef<HTMLElement>(null);
   const poemRefs = useRef<Array<HTMLElement | null>>([]);
   const threadStyle = {
@@ -111,6 +118,19 @@ export function PoetryFlow({ onClose, random = Math.random }: PoetryFlowProps) {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (event.key === 'Escape') {
+      onClose();
+      return;
+    }
+
+    const target = event.target;
+    if (
+      target instanceof Element &&
+      target.closest('button, a, input, select, textarea, [role="button"]') !== null
+    ) {
+      return;
+    }
+
     const nextKeys = ['ArrowDown', 'PageDown', ' '];
     const previousKeys = ['ArrowUp', 'PageUp'];
 
@@ -126,8 +146,15 @@ export function PoetryFlow({ onClose, random = Math.random }: PoetryFlowProps) {
     } else if (event.key === 'End') {
       event.preventDefault();
       moveTo(orderedPoems.length - 1);
-    } else if (event.key === 'Escape') {
-      onClose();
+    }
+  }
+
+  async function handleOpenSource(poem: PoemRecord) {
+    setSourceError(null);
+    try {
+      await openSource(poem);
+    } catch {
+      setSourceError('The source could not be opened in your browser.');
     }
   }
 
@@ -207,14 +234,14 @@ export function PoetryFlow({ onClose, random = Math.random }: PoetryFlowProps) {
                 <b>{poem.poet.nameUrdu}</b>
                 {poem.poet.name} · {poem.poet.lifespan}
               </span>
-              <a
-                href={poem.source.url}
-                target="_blank"
-                rel="noreferrer"
+              <button
+                className="poetry-piece__source"
+                type="button"
+                onClick={() => void handleOpenSource(poem)}
                 title={`${poem.source.title}. ${poem.source.rightsNote}`}
               >
                 Source
-              </a>
+              </button>
             </footer>
           </div>
         </article>
@@ -223,6 +250,11 @@ export function PoetryFlow({ onClose, random = Math.random }: PoetryFlowProps) {
       <p className="poetry-flow__hint" aria-hidden="true">
         Scroll or use the arrow keys
       </p>
+      {sourceError !== null ? (
+        <p className="poetry-flow__source-error" role="alert">
+          {sourceError}
+        </p>
+      ) : null}
     </section>
   );
 }

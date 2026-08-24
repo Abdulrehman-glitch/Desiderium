@@ -9,6 +9,8 @@
 
 Windows development also needs Microsoft C++ Build Tools and the WebView2 runtime. WebView2 is included with current Windows 11 installations, but the evergreen bootstrapper is available from Microsoft when needed.
 
+Runtime photographs and SQLite metadata are stored under the platform's local application-data directory. On Windows this is beneath `%LOCALAPPDATA%`, not the roaming profile.
+
 ## Setup
 
 ```bash

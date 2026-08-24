@@ -28,7 +28,7 @@
       "csp": "default-src 'self' customprotocol: asset:; img-src 'self' asset: http://asset.localhost blob: data:; style-src 'self' 'unsafe-inline'; connect-src ipc: http://ipc.localhost",
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPDATA/memories/**/*"]
+        "scope": ["$APPLOCALDATA/memories/**/*"]
       },
       "capabilities": ["main"]
     }

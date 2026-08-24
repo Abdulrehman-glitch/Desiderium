@@ -18,18 +18,18 @@ Rust application core
   └─ SQLite metadata repository
            │
            ▼
-OS app-data directory
+OS local app-data directory
   ├─ desiderium.sqlite3
   └─ memories/<content-hash>.<extension>
 ```
 
 ## Native boundary
 
-The WebView can invoke two application commands: `list_memories` and `import_memories`. The import command opens the operating-system picker from Rust, so arbitrary source paths never need to cross from the WebView. Rust checks regular-file status and a 100 MB source-size ceiling, detects the image format from bytes, decodes the image to reject corrupt input, computes a SHA-256 content hash, and only then copies it into the managed library.
+The WebView can invoke three application commands: `list_memories`, `import_memories`, and `open_poetry_source`. The import command opens the operating-system picker from Rust, so arbitrary source paths never need to cross from the WebView. Rust checks regular-file status, a 100 MB source-size ceiling, 20,000-pixel axis limits, and a 192 MiB decode budget; it detects the image format from bytes, decodes the image to reject corrupt input, computes a SHA-256 content hash, and only then copies it into the managed library.
 
 The hash provides a stable internal identity and prevents duplicate bytes from being ingested twice. SQLite writes are transactional. Partial copies are removed when a metadata write fails.
 
-Tauri capabilities remain restricted to the main window's core defaults. The dialog plugin is called only from trusted Rust code rather than exposed to frontend permissions. Managed images are exposed to the WebView through Tauri's asset protocol with a scope limited to the application's own `memories` directory; arbitrary filesystem access is not enabled.
+Tauri capabilities remain restricted to the main window's core defaults. Dialog and opener plugins are called only from trusted Rust code rather than exposed to frontend permissions. Poetry sends an opaque poem ID to a native allowlist before opening its fixed Wikisource page in the system browser. Managed images are exposed to the WebView through Tauri's asset protocol with a scope limited to the application's local-data `memories` directory; arbitrary filesystem access is not enabled.
 
 ## React application
 
@@ -38,7 +38,7 @@ The frontend is grouped by product concern rather than by generic technical laye
 - `opening` owns the custom canvas spark field, signature reveal, and reduced-motion path;
 - `memories` owns native command adapters, session selection, image state, and adaptive presentation;
 - `poetry` owns verified content, ordering, and the full-height reading flow;
-- `shell` coordinates the two experiences and minimal navigation;
+- `App` coordinates the two experiences and minimal navigation;
 - `shared` holds small reusable primitives and styles only when reuse is real.
 
 Normal React state and hooks are sufficient. Native calls sit behind a small repository interface so components remain testable and the WebView does not acquire persistence knowledge.
@@ -52,7 +52,7 @@ Choose photographs
   → SHA-256 detects an existing item
   → valid new bytes are copied into app data
   → metadata is inserted in SQLite
-  → React refreshes records
+  → React merges the accepted records
   → session selector surfaces a non-repeating memory
 ```
 
@@ -77,6 +77,7 @@ A future AI capability belongs behind a Rust-side provider interface with produc
 - Only recognized, decodable image formats are accepted.
 - No photograph or metadata is uploaded.
 - No broad filesystem capability is granted.
+- External source navigation is restricted to the poetry URLs compiled into the native allowlist.
 - Content Security Policy remains explicit and is reviewed with any protocol or network change.
 - Database files, managed memories, environment files, and build output are ignored by Git.
 

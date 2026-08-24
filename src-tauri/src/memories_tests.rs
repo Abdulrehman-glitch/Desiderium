@@ -3,7 +3,7 @@ use std::{fs, path::Path};
 use image::{Rgb, RgbImage};
 use tempfile::tempdir;
 
-use crate::memories::MemoryRepository;
+use crate::memories::{MemoryRepository, PendingManagedFile};
 
 fn write_test_image(path: &Path, color: [u8; 3]) {
     RgbImage::from_pixel(24, 16, Rgb(color))
@@ -74,4 +74,34 @@ fn isolates_a_corrupt_file_failure_from_valid_imports() {
     assert_eq!(report.failures.len(), 1);
     assert_eq!(report.failures[0].file_name, "broken.jpg");
     assert_eq!(repository.list().expect("library should load").len(), 1);
+}
+
+#[test]
+fn rejects_images_with_unsafe_pixel_dimensions() {
+    let root = tempdir().expect("temporary app data should be available");
+    let source_dir = tempdir().expect("temporary source should be available");
+    let source = source_dir.path().join("too-wide.png");
+    RgbImage::from_pixel(20_001, 1, Rgb([12, 18, 24]))
+        .save(&source)
+        .expect("oversized fixture should be writable");
+    let repository = MemoryRepository::open(root.path()).expect("repository should initialize");
+
+    let report = repository
+        .ingest_paths(&[source])
+        .expect("limited import should complete");
+
+    assert!(report.imported.is_empty());
+    assert_eq!(report.failures.len(), 1);
+    assert!(report.failures[0].message.contains("safe image limits"));
+}
+
+#[test]
+fn removes_an_uncommitted_managed_file() {
+    let root = tempdir().expect("temporary app data should be available");
+    let pending_path = root.path().join("partial.importing");
+    fs::write(&pending_path, b"partial private bytes").expect("fixture should be writable");
+
+    drop(PendingManagedFile::new(pending_path.clone()));
+
+    assert!(!pending_path.exists());
 }

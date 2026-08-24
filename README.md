@@ -69,7 +69,7 @@ src-tauri/  Tauri shell, native commands, SQLite repository, and Rust tests
 
 ## Privacy
 
-No photograph upload, telemetry, executable AI integration, or bundled credential is part of Desiderium. Poetry source links open only when a person intentionally follows one. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
+No photograph upload, telemetry, executable AI integration, or bundled credential is part of Desiderium. Poetry sources open in the system browser only when a person intentionally requests one, through a native allowlist. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 

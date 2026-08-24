@@ -211,14 +211,35 @@
   font-weight: 400;
 }
 
-.poetry-piece__attribution a {
+.poetry-piece__source {
+  padding: 0;
+  border: 0;
   color: #858783;
+  background: transparent;
+  cursor: pointer;
   text-underline-offset: 0.25em;
 }
 
-.poetry-piece__attribution a:focus-visible {
+.poetry-piece__source:hover {
+  text-decoration: underline;
+}
+
+.poetry-piece__source:focus-visible {
   outline: 1px solid #c88c62;
   outline-offset: 4px;
+}
+
+.poetry-flow__source-error {
+  position: fixed;
+  right: clamp(1rem, 4vw, 4rem);
+  bottom: clamp(1rem, 4vw, 3rem);
+  z-index: 3;
+  max-width: min(22rem, calc(100vw - 2rem));
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 2px solid #c88c62;
+  color: #d7d2c8;
+  font-size: 0.78rem;
 }
 
 .poetry-flow__hint {
