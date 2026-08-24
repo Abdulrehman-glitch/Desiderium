@@ -1,0 +1,275 @@
+.poetry-flow {
+  --poetry-position: 0;
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  color: #e9e5dc;
+  background:
+    radial-gradient(ellipse at 14% 28%, rgb(71 55 47 / 0.2), transparent 34%),
+    radial-gradient(ellipse at 78% 72%, rgb(45 49 47 / 0.26), transparent 38%), #0b0c0c;
+  scroll-behavior: smooth;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-y: contain;
+  outline: none;
+}
+
+.poetry-flow::-webkit-scrollbar {
+  display: none;
+}
+
+.poetry-flow::before {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  opacity: 0.2;
+  background-image: repeating-radial-gradient(
+    circle at 28% 17%,
+    transparent 0,
+    transparent 1px,
+    rgb(255 255 255 / 0.06) 1.5px,
+    transparent 2px
+  );
+  background-size: 9px 11px;
+  content: '';
+  pointer-events: none;
+}
+
+.poetry-flow__header {
+  position: fixed;
+  z-index: 4;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: clamp(1.25rem, 4vw, 4rem);
+  left: clamp(1.25rem, 4vw, 4rem);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.poetry-flow__header button {
+  display: inline-flex;
+  width: fit-content;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.5rem 0;
+  border: 0;
+  color: #b9b7b0;
+  background: transparent;
+  font-size: 0.76rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.poetry-flow__header button svg {
+  width: 1.1rem;
+  transform: rotate(180deg);
+  transition: transform 180ms ease;
+}
+
+.poetry-flow__header button:hover svg {
+  transform: rotate(180deg) translateX(3px);
+}
+
+.poetry-flow__header button:focus-visible {
+  outline: 1px solid #c88c62;
+  outline-offset: 5px;
+}
+
+.poetry-flow__wordmark {
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.08em;
+}
+
+.poetry-flow__count {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 0.55rem;
+  color: #858783;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+}
+
+.poetry-flow__count i {
+  width: 1.4rem;
+  height: 1px;
+  background: #5b5d59;
+}
+
+.poetry-flow__thread {
+  position: fixed;
+  z-index: 3;
+  top: 20%;
+  right: clamp(1.45rem, 4.25vw, 4.25rem);
+  width: 1px;
+  height: 60%;
+  background: rgb(233 229 220 / 0.12);
+  pointer-events: none;
+}
+
+.poetry-flow__thread span {
+  position: absolute;
+  top: calc(var(--poetry-position) * 100%);
+  left: -2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #c88c62;
+  box-shadow: 0 0 18px rgb(200 140 98 / 0.8);
+  transform: translateY(-50%);
+  transition: top 500ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poetry-sheet {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 100%;
+  min-height: 100svh;
+  align-items: center;
+  padding: clamp(6rem, 12vh, 9rem) clamp(3rem, 12vw, 10rem);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.poetry-piece {
+  width: min(68rem, 84vw);
+  opacity: 0.28;
+  transform: translateY(1.2rem);
+  transition:
+    opacity 650ms ease,
+    transform 750ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poetry-sheet:nth-of-type(even) .poetry-piece {
+  margin-left: auto;
+}
+
+.poetry-sheet[data-active='true'] .poetry-piece {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.poetry-piece__urdu {
+  display: grid;
+  gap: 0.45em;
+  margin: 0;
+  font-family:
+    'Noto Nastaliq Urdu', 'Jameel Noori Nastaleeq', 'Urdu Typesetting', 'Times New Roman', serif;
+  font-size: clamp(1.9rem, 3.6vw, 3.7rem);
+  font-weight: 400;
+  line-height: 1.68;
+  text-wrap: balance;
+}
+
+.poetry-piece__urdu span,
+.poetry-piece__roman span {
+  display: block;
+}
+
+.poetry-piece__roman {
+  display: grid;
+  gap: 0.28em;
+  max-width: 54rem;
+  margin: clamp(1.5rem, 4vh, 3rem) 0 0 auto;
+  color: #9fa19c;
+  font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  font-size: clamp(0.9rem, 1.4vw, 1.12rem);
+  font-style: italic;
+  line-height: 1.65;
+  text-align: right;
+}
+
+.poetry-piece__attribution {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 1.2rem;
+  margin-top: clamp(1.8rem, 5vh, 3.5rem);
+  padding-top: 1rem;
+  border-top: 1px solid rgb(233 229 220 / 0.12);
+  color: #757874;
+  font-size: 0.7rem;
+  letter-spacing: 0.045em;
+}
+
+.poetry-piece__attribution span {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+}
+
+.poetry-piece__attribution b {
+  color: #b8b6af;
+  font-family: 'Noto Nastaliq Urdu', 'Urdu Typesetting', serif;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.poetry-piece__attribution a {
+  color: #858783;
+  text-underline-offset: 0.25em;
+}
+
+.poetry-piece__attribution a:focus-visible {
+  outline: 1px solid #c88c62;
+  outline-offset: 4px;
+}
+
+.poetry-flow__hint {
+  position: fixed;
+  z-index: 3;
+  bottom: max(1.3rem, env(safe-area-inset-bottom));
+  left: 50%;
+  margin: 0;
+  color: #6e706d;
+  font-size: 0.62rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .poetry-sheet {
+    padding-inline: 1.5rem 2.9rem;
+  }
+
+  .poetry-piece {
+    width: 100%;
+  }
+
+  .poetry-piece__urdu {
+    font-size: clamp(1.75rem, 8vw, 3.1rem);
+  }
+
+  .poetry-piece__attribution {
+    align-items: flex-end;
+  }
+
+  .poetry-piece__attribution span {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .poetry-flow__hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poetry-flow {
+    scroll-behavior: auto;
+  }
+
+  .poetry-piece,
+  .poetry-flow__thread span,
+  .poetry-flow__header button svg {
+    transition-duration: 0.01ms;
+  }
+}

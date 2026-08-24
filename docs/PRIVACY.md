@@ -1,30 +1,30 @@
 # Privacy
 
-## Current repository state
+## Current behaviour
 
-The repository currently contains documentation only. It has no executable network integration, telemetry, photograph processing, AI provider, or secret configuration. The statements below define the local architecture being implemented and must be checked against the application at every checkpoint.
+Desiderium has an executable local photograph and poetry experience. It has no telemetry, account, cloud photograph storage, AI provider, or secret configuration. Application startup, photograph ingestion, image analysis, memory resurfacing, and poetry browsing work without a network connection.
 
 ## Local-first photograph handling
 
-When the application is present, a person will explicitly choose image files through the operating system picker. Desiderium will read those files, validate and decode supported formats, and copy accepted bytes into its own application-data directory. The originals will not be altered or deleted.
+A person explicitly chooses image files through the operating system picker. Desiderium reads those files, enforces a source-size limit, validates and decodes supported formats, and copies accepted bytes into its own application-data directory. The originals are not altered or deleted.
 
 The managed copy prevents a memory from breaking when its source file is moved. It also means removing a source photo does not automatically remove the Desiderium copy. A future in-app removal action must explain and perform deletion of both its metadata and managed copy.
 
 ## Metadata
 
-The local SQLite database will retain a generated identifier, original basename, managed filename, media type, pixel dimensions, content hash, and import time. It will not need to retain the original absolute path. Image sampling used for adaptive colours happens locally and does not produce cloud metadata.
+The local SQLite database retains a generated identifier, original basename, managed filename, media type, pixel dimensions, content hash, and import time. It does not retain the original absolute path. Image sampling used for adaptive colours happens in a small local canvas and is not persisted as separate metadata.
 
 Database files and imported memories are runtime data outside the repository and are excluded from Git.
 
 ## What leaves the device
 
-Nothing in the current repository leaves the device because no executable application or network client exists yet. The planned photograph and poetry experience requires no network request and will include no analytics or telemetry.
+No photograph, photograph metadata, adaptive sample, or usage event leaves the device. Desiderium makes no automatic application network request. If a person intentionally follows a poetry `Source` link, the operating WebView or browser may navigate to Urdu Wikisource; that normal navigation discloses the information ordinarily sent by a browser request to that site. The source link never includes personal photograph data.
 
 ## AI providers
 
 Groq is the preferred initial provider for a future AI experience. No Groq integration or credential is currently configured. Before any AI feature ships, the interface must explain what text or other context will be sent, require an intentional action, and distinguish local content from provider-bound content. Photographs must not be sent by default.
 
-Provider credentials must never be placed in frontend source, committed configuration, example data, or Git history. A future implementation should obtain secrets at runtime from an uncommitted local source or an operating-system credential facility and keep provider calls behind the native boundary.
+Provider credentials must never be placed in frontend source, committed configuration, example data, or Git history. A future implementation should obtain secrets at runtime from an uncommitted local source or an operating-system credential facility and keep provider calls behind the native boundary. No `.env.example` exists because there is no executable provider configuration to document.
 
 ## Future considerations
 

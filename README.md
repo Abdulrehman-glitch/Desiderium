@@ -16,7 +16,17 @@ More detail lives in [the product notes](docs/PRODUCT.md) and [design language](
 
 ## Current state
 
-The repository currently contains the product, architecture, design, privacy, security, and development foundation. The runnable Tauri application is the next committed checkpoint; this section will be updated as executable capabilities land.
+Desiderium is runnable today and includes:
+
+- a black-to-spark signature opening with a reduced-motion path;
+- native multi-file photograph selection and app-managed local copies;
+- SQLite metadata, SHA-256 duplicate prevention, and isolated corrupt-file reporting;
+- random memory resurfacing without an immediate repeat, plus an intentional next-memory action;
+- full-bleed image presentation with locally sampled adaptive foreground, controls, surfaces, and scrim;
+- a deliberate empty library experience and image loading/error states;
+- a full-height Urdu poetry reel with Roman Urdu, attribution, randomized ordering, keyboard navigation, scroll snapping, and touch-friendly behaviour.
+
+The poetry collection is intentionally small: five verified couplets by Mirza Ghalib, Mir Taqi Mir, and Momin Khan Momin. Source and rights details are preserved in the content records and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Architecture
 
@@ -47,21 +57,19 @@ npm install
 npm run tauri dev
 ```
 
-The application scaffold and commands referenced above will arrive in the application checkpoint immediately following this documentation foundation.
-
 Development, test, lint, formatting, and build commands are maintained in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Project structure
 
 ```text
 docs/       Product, design, architecture, privacy, and development guidance
-src/        React application (application checkpoint)
-src-tauri/  Tauri native application and local persistence (application checkpoint)
+src/        React experience, product concerns, content, styles, and tests
+src-tauri/  Tauri shell, native commands, SQLite repository, and Rust tests
 ```
 
 ## Privacy
 
-No photograph upload or telemetry is part of Desiderium. The current repository contains no executable network integration and no AI credentials. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
+No photograph upload, telemetry, executable AI integration, or bundled credential is part of Desiderium. Poetry source links open only when a person intentionally follows one. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 
@@ -69,4 +77,4 @@ Desiderium is a personal product with a deliberately focused character. Please r
 
 ## Licensing
 
-No project license has been selected. Copyright remains with the repository owner, and no permission to use, copy, modify, or distribute the software is granted by default. Third-party dependencies and included public-domain poetry retain their own notices and attribution.
+No project license has been selected. Copyright remains with the repository owner, and no permission to use, copy, modify, or distribute the software is granted by default. Third-party dependencies and included public-domain poetry retain their own terms, notices, and attribution in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -4,7 +4,7 @@
 
 - Node.js 22 or newer
 - npm 10 or newer
-- current stable Rust and Cargo
+- Rust 1.88 or newer and Cargo
 - platform prerequisites from the Tauri 2 documentation
 
 Windows development also needs Microsoft C++ Build Tools and the WebView2 runtime. WebView2 is included with current Windows 11 installations, but the evergreen bootstrapper is available from Microsoft when needed.
@@ -20,8 +20,6 @@ npm install
 No environment file is required. There is intentionally no `.env.example` until executable configuration exists.
 
 ## Commands
-
-The application checkpoint will provide these npm scripts and this document will be exercised against them:
 
 ```bash
 npm run dev             # Vite in a browser-oriented development session
@@ -46,7 +44,7 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --all-features -
 
 Keep feature logic behind focused interfaces and write a failing test before its implementation. Frontend domain logic should be testable without Tauri. Native storage tests should use temporary directories and databases, never a developer's real app-data folder.
 
-Use `npm run tauri dev` for the real import flow: a normal browser cannot provide the Tauri command or asset-protocol environment. Browser development remains useful for typography, responsive layout, and empty-state work when the native repository adapter provides its deliberate non-Tauri fallback.
+Use `npm run tauri dev` for the real import flow: a normal browser cannot provide the Tauri command or asset-protocol environment. Browser development remains useful for typography, responsive layout, the poetry flow, and the empty state; the repository adapter deliberately returns an empty library there and explains that import belongs to the desktop application.
 
 Before committing, review staged changes for environment files, databases, photographs, build output, and credentials. Keep product, architecture, privacy, and setup documentation synchronized with behaviour.
 

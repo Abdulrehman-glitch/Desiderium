@@ -25,17 +25,17 @@ OS app-data directory
 
 ## Native boundary
 
-The WebView may request a native file picker, import selected photographs, and list managed memory records. Rust treats every incoming path as untrusted: it checks regular-file status and supported formats, decodes the image to reject corrupt input, computes a SHA-256 content hash, and only then copies it into the managed library.
+The WebView can invoke two application commands: `list_memories` and `import_memories`. The import command opens the operating-system picker from Rust, so arbitrary source paths never need to cross from the WebView. Rust checks regular-file status and a 100 MB source-size ceiling, detects the image format from bytes, decodes the image to reject corrupt input, computes a SHA-256 content hash, and only then copies it into the managed library.
 
 The hash provides a stable internal identity and prevents duplicate bytes from being ingested twice. SQLite writes are transactional. Partial copies are removed when a metadata write fails.
 
-Tauri capabilities remain restricted to the main window and the commands required by the current experience. Managed images are exposed to the WebView through Tauri's asset protocol with a scope limited to the application's own `memories` directory; arbitrary filesystem access is not enabled.
+Tauri capabilities remain restricted to the main window's core defaults. The dialog plugin is called only from trusted Rust code rather than exposed to frontend permissions. Managed images are exposed to the WebView through Tauri's asset protocol with a scope limited to the application's own `memories` directory; arbitrary filesystem access is not enabled.
 
 ## React application
 
 The frontend is grouped by product concern rather than by generic technical layers:
 
-- `opening` owns the signature reveal and reduced-motion path;
+- `opening` owns the custom canvas spark field, signature reveal, and reduced-motion path;
 - `memories` owns native command adapters, session selection, image state, and adaptive presentation;
 - `poetry` owns verified content, ordering, and the full-height reading flow;
 - `shell` coordinates the two experiences and minimal navigation;
@@ -56,7 +56,7 @@ Choose photographs
   → session selector surfaces a non-repeating memory
 ```
 
-Failures are reported per selected file so one corrupt image does not discard valid imports. The original basename, media type, dimensions, hash, and import time are retained; the fragile source path is not required after import.
+Failures are reported per selected file so one corrupt image does not discard valid imports. The original basename, media type, dimensions, hash, managed filename, and import time are retained; the fragile source path is not stored or required after import.
 
 ## Adaptive presentation
 
@@ -64,11 +64,11 @@ The displayed image is sampled into a small offscreen canvas. Luminance and colo
 
 ## Poetry content
 
-Poetry records are static typed data, separate from view code. Each record carries a stable ID, original text, optional transliteration, poet name, lifespan, source title and URL, and rights note. Ordering logic is independent and tested so later owner-supplied collections can use the same flow.
+Poetry records are static typed data, separate from view code. Each record carries a stable ID, original Urdu, editorial Roman Urdu, poet name and lifespan, source title and URL, and rights note. The present five-record collection contains public-domain work by poets who died between 1810 and 1869, with transcription-source attribution to Urdu Wikisource. Ordering logic is independent and tested so later owner-supplied collections can use the same flow.
 
 ## Future AI-provider boundary
 
-A future AI capability belongs behind a Rust-side provider interface with product-shaped request and response types. Provider credentials will be resolved at runtime from an uncommitted secret source or OS credential facility, never from bundled frontend code. The application has no AI implementation or network permission today.
+A future AI capability belongs behind a Rust-side provider interface with product-shaped request and response types. Provider credentials will be resolved at runtime from an uncommitted secret source or OS credential facility, never from bundled frontend code. The application has no AI implementation, provider package, credential configuration, or automatic network request today.
 
 ## Security decisions
 
