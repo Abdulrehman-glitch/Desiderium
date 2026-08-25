@@ -45,13 +45,15 @@ Poetry is one continuous vertical reel, not a list of cards. Each viewport is a 
 
 ## Background imagery and adaptive contrast
 
-Images use `object-fit: cover` and remain full-bleed. Desiderium samples the displayed image at low resolution to estimate average colour, luminance, and visual variation. It compares the light and dark foreground candidates against the average sample, then adapts control surfaces and the directional scrim. More varied images receive a stronger treatment; sampling failures use a conservative dark fallback.
+Images use `object-fit: cover` and remain full-bleed. Desiderium samples only the portion visible after the centred cover crop, then estimates colour, luminance, and variation globally and in each corner. Text and controls choose light or dark treatment from their local region. Corner veils strengthen only as far as needed for difficult pixels; they must remain localized rather than becoming a uniform black wash. Sampling failures use a conservative dark fallback.
 
 The scrim may use a directional gradient toward the text-bearing edge. It must not become a uniform black wash. A subtle ambient surface colour can appear behind loading media or at image edges during transitions.
 
 ## Controls and navigation
 
-Navigation uses a few plain icon-and-label actions placed at the frame edge: change memory, add photographs, and enter or leave poetry. Controls are translucent only where translucency helps the photograph remain present. They have precise borders, restrained radius, no excessive pills, and a clear keyboard focus ring.
+Navigation uses a few plain icon-and-label actions placed at the frame edge: change memory, add photographs, enter or leave poetry, and open the secondary photograph library. Controls are translucent only where translucency helps the photograph remain present. They have precise borders, restrained radius, no excessive pills, and a clear keyboard focus ring.
+
+The library is a quiet stewardship ledger, not a gallery or alternate home screen. It uses a dark editorial surface, small crops, filenames, useful dates and dimensions, and one deliberate removal path. Albums, filters, metrics, and bulk controls do not belong in this surface.
 
 Icons need accessible names. Labels may become visually compact at rest but cannot rely on hover for comprehension on touch devices.
 
@@ -64,9 +66,9 @@ One orchestrated opening carries most of the expressive motion:
 3. `Desiderium` resolves from the field;
 4. the current environment lifts through the same darkness.
 
-Memory changes use opacity and a slight scale settle, never a dramatic slide. Poetry navigation uses scroll snapping with eased focus changes. Micro-interactions stay under roughly 250 ms; the authored opening lasts about 2.85 seconds while the local library loads behind it, with no stock loading state or network wait.
+Memory changes use opacity and a slight scale settle, never a dramatic slide. Poetry navigation uses scroll snapping with eased focus changes. Micro-interactions stay under roughly 250 ms; the authored opening lasts about 2.35 seconds while the local library loads behind it, with no stock loading state or network wait.
 
-With `prefers-reduced-motion: reduce`, particles are omitted, transitions become short dissolves or immediate state changes, and smooth scrolling is disabled.
+With `prefers-reduced-motion: reduce`, particles are omitted, the name rests briefly on black before an immediate reveal, memory transitions settle without animation, and smooth scrolling is disabled.
 
 ## Empty, loading, and error states
 

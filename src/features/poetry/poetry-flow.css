@@ -84,23 +84,6 @@
   letter-spacing: 0.08em;
 }
 
-.poetry-flow__count {
-  display: flex;
-  align-items: center;
-  justify-self: end;
-  gap: 0.55rem;
-  color: #858783;
-  font-size: 0.66rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.1em;
-}
-
-.poetry-flow__count i {
-  width: 1.4rem;
-  height: 1px;
-  background: #5b5d59;
-}
-
 .poetry-flow__thread {
   position: fixed;
   z-index: 3;
@@ -132,13 +115,14 @@
   width: 100%;
   min-height: 100svh;
   align-items: center;
-  padding: clamp(6rem, 12vh, 9rem) clamp(3rem, 12vw, 10rem);
+  padding: clamp(6rem, 12vh, 9rem) clamp(4rem, 10vw, 9rem);
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
 .poetry-piece {
-  width: min(68rem, 84vw);
+  width: 100%;
+  max-width: 68rem;
   opacity: 0.28;
   transform: translateY(1.2rem);
   transition:
@@ -242,20 +226,6 @@
   font-size: 0.78rem;
 }
 
-.poetry-flow__hint {
-  position: fixed;
-  z-index: 3;
-  bottom: max(1.3rem, env(safe-area-inset-bottom));
-  left: 50%;
-  margin: 0;
-  color: #6e706d;
-  font-size: 0.62rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
 @media (max-width: 720px) {
   .poetry-sheet {
     padding-inline: 1.5rem 2.9rem;
@@ -276,10 +246,6 @@
   .poetry-piece__attribution span {
     display: grid;
     gap: 0.15rem;
-  }
-
-  .poetry-flow__hint {
-    display: none;
   }
 }
 

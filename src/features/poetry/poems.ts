@@ -35,7 +35,7 @@ export const poems: readonly PoemRecord[] = [
     },
     source: {
       title: 'دل ہی تو ہے نہ سنگ و خشت درد سے بھر نہ آئے کیوں',
-      url: 'https://ur.wikisource.org/wiki/دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں',
+      url: 'https://ur.wikisource.org/w/index.php?title=دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں&oldid=10491',
       rightsNote: WIKISOURCE_RIGHTS,
     },
   },
@@ -53,7 +53,7 @@ export const poems: readonly PoemRecord[] = [
     },
     source: {
       title: 'نکتہ چیں ہے غم دل اس کو سنائے نہ بنے',
-      url: 'https://ur.wikisource.org/wiki/نکتہ_چیں_ہے_غم_دل_اس_کو_سنائے_نہ_بنے',
+      url: 'https://ur.wikisource.org/w/index.php?title=نکتہ_چیں_ہے_غم_دل_اس_کو_سنائے_نہ_بنے&oldid=10293',
       rightsNote: WIKISOURCE_RIGHTS,
     },
   },
@@ -71,7 +71,7 @@ export const poems: readonly PoemRecord[] = [
     },
     source: {
       title: 'پتا پتا بوٹا بوٹا حال ہمارا جانے ہے',
-      url: 'https://ur.wikisource.org/wiki/پتا_پتا_بوٹا_بوٹا_حال_ہمارا_جانے_ہے',
+      url: 'https://ur.wikisource.org/w/index.php?title=پتا_پتا_بوٹا_بوٹا_حال_ہمارا_جانے_ہے&oldid=752',
       rightsNote: WIKISOURCE_RIGHTS,
     },
   },
@@ -92,7 +92,7 @@ export const poems: readonly PoemRecord[] = [
     },
     source: {
       title: 'وہ جو ہم میں تم میں قرار تھا تمہیں یاد ہو کہ نہ یاد ہو',
-      url: 'https://ur.wikisource.org/wiki/وہ_جو_ہم_میں_تم_میں_قرار_تھا_تمہیں_یاد_ہو_کہ_نہ_یاد_ہو',
+      url: 'https://ur.wikisource.org/w/index.php?title=وہ_جو_ہم_میں_تم_میں_قرار_تھا_تمہیں_یاد_ہو_کہ_نہ_یاد_ہو&oldid=4979',
       rightsNote: WIKISOURCE_RIGHTS,
     },
   },
@@ -110,7 +110,7 @@ export const poems: readonly PoemRecord[] = [
     },
     source: {
       title: 'دل ہی تو ہے نہ سنگ و خشت درد سے بھر نہ آئے کیوں',
-      url: 'https://ur.wikisource.org/wiki/دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں',
+      url: 'https://ur.wikisource.org/w/index.php?title=دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں&oldid=10491',
       rightsNote: WIKISOURCE_RIGHTS,
     },
   },

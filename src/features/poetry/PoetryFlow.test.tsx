@@ -20,6 +20,11 @@ describe('PoetryFlow', () => {
     expect(urdu.closest('[lang="ur"]')).toHaveAttribute('dir', 'rtl');
     expect(screen.getAllByText(/مرزا غالب|میر تقی میر|مومن خان مومن/).length).toBeGreaterThan(0);
     expect(screen.getAllByRole('button', { name: 'Source' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByLabelText('Editorial Roman Urdu transliteration').length).toBeGreaterThan(
+      0,
+    );
+    expect(screen.queryByText('Scroll or use the arrow keys')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Poem \d+ of \d+/)).not.toBeInTheDocument();
   });
 
   it('moves one poem at a time with the keyboard', () => {

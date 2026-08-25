@@ -1,16 +1,29 @@
 mod memories;
+mod photo_metadata;
 
 #[cfg(test)]
 mod memories_tests;
+#[cfg(test)]
+mod photo_metadata_tests;
 
-use memories::{ImportReport, MemoryRecord, MemoryRepository};
+use memories::{ImportReport, LibrarySnapshot, MemoryRepository, RemovalReport};
 use tauri::{Manager, State};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 #[tauri::command]
-fn list_memories(repository: State<'_, MemoryRepository>) -> Result<Vec<MemoryRecord>, String> {
-    repository.list().map_err(|error| error.to_string())
+fn list_memories(repository: State<'_, MemoryRepository>) -> Result<LibrarySnapshot, String> {
+    repository.snapshot().map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn remove_memory(
+    repository: State<'_, MemoryRepository>,
+    memory_id: String,
+) -> Result<RemovalReport, String> {
+    repository
+        .remove(&memory_id)
+        .map_err(|error| error.to_string())
 }
 
 #[tauri::command]
@@ -39,17 +52,17 @@ async fn import_memories(
 
 fn poetry_source_url(poem_id: &str) -> Option<&'static str> {
     match poem_id {
-        "ghalib-dil-hi-to-hai" | "ghalib-qaid-e-hayat" => {
-            Some("https://ur.wikisource.org/wiki/دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں")
-        }
-        "ghalib-ishq-par-zor" => {
-            Some("https://ur.wikisource.org/wiki/نکتہ_چیں_ہے_غم_دل_اس_کو_سنائے_نہ_بنے")
-        }
-        "mir-pata-pata" => {
-            Some("https://ur.wikisource.org/wiki/پتا_پتا_بوٹا_بوٹا_حال_ہمارا_جانے_ہے")
-        }
+        "ghalib-dil-hi-to-hai" | "ghalib-qaid-e-hayat" => Some(
+            "https://ur.wikisource.org/w/index.php?title=دل_ہی_تو_ہے_نہ_سنگ_و_خشت_درد_سے_بھر_نہ_آئے_کیوں&oldid=10491",
+        ),
+        "ghalib-ishq-par-zor" => Some(
+            "https://ur.wikisource.org/w/index.php?title=نکتہ_چیں_ہے_غم_دل_اس_کو_سنائے_نہ_بنے&oldid=10293",
+        ),
+        "mir-pata-pata" => Some(
+            "https://ur.wikisource.org/w/index.php?title=پتا_پتا_بوٹا_بوٹا_حال_ہمارا_جانے_ہے&oldid=752",
+        ),
         "momin-qarar-tha" => Some(
-            "https://ur.wikisource.org/wiki/وہ_جو_ہم_میں_تم_میں_قرار_تھا_تمہیں_یاد_ہو_کہ_نہ_یاد_ہو",
+            "https://ur.wikisource.org/w/index.php?title=وہ_جو_ہم_میں_تم_میں_قرار_تھا_تمہیں_یاد_ہو_کہ_نہ_یاد_ہو&oldid=4979",
         ),
         _ => None,
     }
@@ -80,6 +93,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             list_memories,
             import_memories,
+            remove_memory,
             open_poetry_source
         ])
         .run(tauri::generate_context!())
@@ -91,10 +105,18 @@ mod poetry_source_tests {
     use super::poetry_source_url;
 
     #[test]
-    fn resolves_known_poems_to_https_wikisource_pages() {
-        let url = poetry_source_url("ghalib-dil-hi-to-hai").expect("known poem should resolve");
-
-        assert!(url.starts_with("https://ur.wikisource.org/wiki/"));
+    fn resolves_known_poems_to_fixed_https_wikisource_revisions() {
+        for poem_id in [
+            "ghalib-dil-hi-to-hai",
+            "ghalib-qaid-e-hayat",
+            "ghalib-ishq-par-zor",
+            "mir-pata-pata",
+            "momin-qarar-tha",
+        ] {
+            let url = poetry_source_url(poem_id).expect("known poem should resolve");
+            assert!(url.starts_with("https://ur.wikisource.org/w/index.php?title="));
+            assert!(url.contains("&oldid="));
+        }
     }
 
     #[test]

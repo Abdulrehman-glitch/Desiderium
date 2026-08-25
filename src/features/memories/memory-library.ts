@@ -8,6 +8,8 @@ export interface NativeMemoryRecord {
   readonly width: number;
   readonly height: number;
   readonly importedAt: string;
+  readonly capturedAt: string | null;
+  readonly orientation: number | null;
 }
 
 export interface MemoryRecord extends NativeMemoryRecord {
@@ -25,20 +27,36 @@ interface NativeImportReport {
   readonly failures: readonly ImportFailure[];
 }
 
+interface NativeLibrarySnapshot {
+  readonly memories: readonly NativeMemoryRecord[];
+  readonly startupNotice: string | null;
+}
+
 export interface ImportReport {
   readonly imported: readonly MemoryRecord[];
   readonly duplicateCount: number;
   readonly failures: readonly ImportFailure[];
 }
 
+export interface RemovalReport {
+  readonly removedId: string;
+  readonly cleanupPending: boolean;
+}
+
+export interface LibrarySnapshot {
+  readonly memories: readonly MemoryRecord[];
+  readonly startupNotice: string | null;
+}
+
 export interface MemoryLibrary {
-  list(): Promise<readonly MemoryRecord[]>;
+  list(): Promise<LibrarySnapshot>;
   import(): Promise<ImportReport>;
+  remove(memoryId: string): Promise<RemovalReport>;
 }
 
 export interface NativeBridge {
   isTauri(): boolean;
-  invoke<T>(command: string): Promise<T>;
+  invoke<T>(command: string, args?: Readonly<Record<string, unknown>>): Promise<T>;
   convertFileSrc(path: string): string;
 }
 
@@ -53,11 +71,14 @@ export function createMemoryLibrary(bridge: NativeBridge): MemoryLibrary {
   return {
     async list() {
       if (!bridge.isTauri()) {
-        return [];
+        return { memories: [], startupNotice: null };
       }
 
-      const records = await bridge.invoke<readonly NativeMemoryRecord[]>('list_memories');
-      return records.map((record) => mapRecord(record, bridge));
+      const snapshot = await bridge.invoke<NativeLibrarySnapshot>('list_memories');
+      return {
+        memories: snapshot.memories.map((record) => mapRecord(record, bridge)),
+        startupNotice: snapshot.startupNotice,
+      };
     },
     async import() {
       if (!bridge.isTauri()) {
@@ -70,11 +91,18 @@ export function createMemoryLibrary(bridge: NativeBridge): MemoryLibrary {
         imported: report.imported.map((record) => mapRecord(record, bridge)),
       };
     },
+    async remove(memoryId) {
+      if (!bridge.isTauri()) {
+        throw new Error('Photograph removal is available in the Desiderium desktop application.');
+      }
+
+      return bridge.invoke<RemovalReport>('remove_memory', { memoryId });
+    },
   };
 }
 
 export const desktopMemoryLibrary = createMemoryLibrary({
   isTauri,
-  invoke,
+  invoke: (command, args) => invoke(command, args),
   convertFileSrc,
 });

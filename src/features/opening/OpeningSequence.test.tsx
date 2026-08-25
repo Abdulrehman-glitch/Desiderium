@@ -34,7 +34,7 @@ describe('OpeningSequence', () => {
     expect(container.querySelector('canvas')).toBeInTheDocument();
     expect(screen.getByText('Desiderium')).toBeVisible();
 
-    await act(() => vi.advanceTimersByTime(2850));
+    await act(() => vi.advanceTimersByTime(2350));
     expect(onComplete).toHaveBeenCalledOnce();
   });
 
@@ -45,7 +45,7 @@ describe('OpeningSequence', () => {
     const { container } = render(<OpeningSequence onComplete={onComplete} />);
 
     expect(container.querySelector('canvas')).not.toBeInTheDocument();
-    await act(() => vi.advanceTimersByTime(220));
+    await act(() => vi.advanceTimersByTime(420));
     expect(onComplete).toHaveBeenCalledOnce();
   });
 });
