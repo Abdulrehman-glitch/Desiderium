@@ -193,14 +193,7 @@ export function PoetryFlow({
           <span>Memory</span>
         </button>
         <span className="poetry-flow__wordmark">Desiderium</span>
-        <span
-          className="poetry-flow__count"
-          aria-label={`Poem ${String(activeIndex + 1)} of ${String(orderedPoems.length)}`}
-        >
-          {String(activeIndex + 1).padStart(2, '0')}
-          <i aria-hidden="true" />
-          {String(orderedPoems.length).padStart(2, '0')}
-        </span>
+        <span aria-hidden="true" />
       </header>
 
       <div className="poetry-flow__thread" aria-hidden="true">
@@ -224,7 +217,11 @@ export function PoetryFlow({
                 <span key={line}>{line}</span>
               ))}
             </p>
-            <p className="poetry-piece__roman" lang="ur-Latn">
+            <p
+              className="poetry-piece__roman"
+              lang="ur-Latn"
+              aria-label="Editorial Roman Urdu transliteration"
+            >
               {poem.romanUrdu.map((line) => (
                 <span key={line}>{line}</span>
               ))}
@@ -247,9 +244,6 @@ export function PoetryFlow({
         </article>
       ))}
 
-      <p className="poetry-flow__hint" aria-hidden="true">
-        Scroll or use the arrow keys
-      </p>
       {sourceError !== null ? (
         <p className="poetry-flow__source-error" role="alert">
           {sourceError}

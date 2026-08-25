@@ -50,7 +50,7 @@ function ParticleField() {
       drawingSurface.style.width = `${String(width)}px`;
       drawingSurface.style.height = `${String(height)}px`;
       drawingContext.setTransform(ratio, 0, 0, ratio, 0, 0);
-      const count = Math.max(24, Math.min(48, Math.round(width / 32)));
+      const count = Math.max(18, Math.min(34, Math.round(width / 42)));
       particles = createParticleField(width, height, count);
       startedAt = performance.now();
     }
@@ -76,7 +76,7 @@ function ParticleField() {
         drawingContext.fill();
       }
 
-      if (elapsed < 2850) {
+      if (elapsed < 2350) {
         animationFrame = requestAnimationFrame(draw);
       }
     }
@@ -98,7 +98,7 @@ export function OpeningSequence({ onComplete }: OpeningSequenceProps) {
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const timeout = window.setTimeout(onComplete, reducedMotion ? 180 : 2850);
+    const timeout = window.setTimeout(onComplete, reducedMotion ? 420 : 2350);
     return () => window.clearTimeout(timeout);
   }, [onComplete, reducedMotion]);
 
@@ -110,7 +110,7 @@ export function OpeningSequence({ onComplete }: OpeningSequenceProps) {
       aria-label="Desiderium is opening"
     >
       {!reducedMotion ? <ParticleField /> : null}
-      <div className="opening-sequence__halo" aria-hidden="true" />
+      {!reducedMotion ? <div className="opening-sequence__halo" aria-hidden="true" /> : null}
       <p className="opening-sequence__name">Desiderium</p>
     </div>
   );
