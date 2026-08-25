@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { MemoryEnvironment } from './features/memories/MemoryEnvironment';
+import { LibrarySurface } from './features/memories/LibrarySurface';
 import {
   desktopMemoryLibrary,
   type ImportReport,
@@ -56,9 +57,7 @@ function importNotice(report: ImportReport): string | null {
     );
   }
   if (report.duplicateCount > 0) {
-    messages.push(
-      `${String(report.duplicateCount)} already ${report.duplicateCount === 1 ? 'lives' : 'live'} here.`,
-    );
+    messages.push(`${String(report.duplicateCount)} already here.`);
   }
   return messages.length === 0 ? null : messages.join(' ');
 }
@@ -85,17 +84,19 @@ export function App({
   const [isImporting, setIsImporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [view, setView] = useState<'memory' | 'poetry'>('memory');
+  const [view, setView] = useState<'memory' | 'poetry' | 'library'>('memory');
+  const [removingMemoryId, setRemovingMemoryId] = useState<string | null>(null);
   const [openingVisible, setOpeningVisible] = useState(playOpening);
 
   useEffect(() => {
     let active = true;
     void memoryLibrary
       .list()
-      .then((records) => {
+      .then((snapshot) => {
         if (!active) {
           return;
         }
+        const records = snapshot.memories;
         const nextId = selectNextMemoryId(
           records.map((memory) => memory.id),
           readLastMemory(),
@@ -103,13 +104,12 @@ export function App({
         );
         setMemories(records);
         setActiveMemoryId(nextId);
+        setNotice(snapshot.startupNotice);
         rememberMemory(nextId);
       })
       .catch(() => {
         if (active) {
-          setError(
-            'Your local memory library could not be opened. You can still enter poetry or try adding photographs.',
-          );
+          setError('Your local memory library could not be opened.');
         }
       })
       .finally(() => {
@@ -139,7 +139,7 @@ export function App({
   }
 
   async function addPhotographs() {
-    if (isImporting) {
+    if (isImporting || removingMemoryId !== null) {
       return;
     }
 
@@ -168,6 +168,39 @@ export function App({
     }
   }
 
+  async function removeMemory(memoryId: string) {
+    if (removingMemoryId !== null || isImporting) {
+      return;
+    }
+
+    setRemovingMemoryId(memoryId);
+    setNotice(null);
+    setError(null);
+    try {
+      const report = await memoryLibrary.remove(memoryId);
+      const remaining = memories.filter((memory) => memory.id !== report.removedId);
+      setMemories(remaining);
+      if (activeMemoryId === report.removedId) {
+        const nextId = selectNextMemoryId(
+          remaining.map((memory) => memory.id),
+          activeMemoryId,
+          random,
+        );
+        setActiveMemoryId(nextId);
+        rememberMemory(nextId);
+      }
+      setNotice(
+        report.cleanupPending
+          ? 'Removed from Desiderium. Its managed copy will be cleaned up when Desiderium next opens.'
+          : 'Removed from Desiderium.',
+      );
+    } catch {
+      setError('This photograph could not be removed. Nothing was changed.');
+    } finally {
+      setRemovingMemoryId(null);
+    }
+  }
+
   const finishOpening = useCallback(() => setOpeningVisible(false), []);
 
   return (
@@ -181,10 +214,22 @@ export function App({
           error={error}
           onImport={() => void addPhotographs()}
           onNext={showAnotherMemory}
+          onOpenLibrary={() => setView('library')}
           onOpenPoetry={() => setView('poetry')}
         />
-      ) : (
+      ) : view === 'poetry' ? (
         <PoetryFlow onClose={() => setView('memory')} random={random} />
+      ) : (
+        <LibrarySurface
+          memories={memories}
+          isImporting={isImporting}
+          removingMemoryId={removingMemoryId}
+          notice={notice}
+          error={error}
+          onClose={() => setView('memory')}
+          onImport={() => void addPhotographs()}
+          onRemove={(memoryId) => void removeMemory(memoryId)}
+        />
       )}
       {openingVisible ? <OpeningSequence onComplete={finishOpening} /> : null}
     </main>

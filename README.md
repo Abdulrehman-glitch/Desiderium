@@ -21,8 +21,11 @@ Desiderium is runnable today and includes:
 - a black-to-spark signature opening with a reduced-motion path;
 - native multi-file photograph selection and app-managed local copies;
 - SQLite metadata, SHA-256 duplicate prevention, and isolated corrupt-file reporting;
+- selective photograph metadata capture: original filename, import and reliable capture dates,
+  dimensions, and orientation;
 - random memory resurfacing without an immediate repeat, plus an intentional next-memory action;
-- full-bleed image presentation with locally sampled adaptive foreground, controls, surfaces, and scrim;
+- full-bleed image presentation with visible-crop sampling and independently adaptive corner treatments;
+- a quiet stewardship view for reviewing managed photographs and removing only Desiderium's copy;
 - a deliberate empty library experience and image loading/error states;
 - a full-height Urdu poetry reel with Roman Urdu, attribution, randomized ordering, keyboard navigation, scroll snapping, and touch-friendly behaviour.
 
@@ -69,7 +72,7 @@ src-tauri/  Tauri shell, native commands, SQLite repository, and Rust tests
 
 ## Privacy
 
-No photograph upload, telemetry, executable AI integration, or bundled credential is part of Desiderium. Poetry sources open in the system browser only when a person intentionally requests one, through a native allowlist. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
+No photograph upload, telemetry, executable AI integration, or bundled credential is part of Desiderium. Managed copies retain the selected file's original bytes, including any embedded metadata, while the local index extracts only the small set described above. Poetry sources open in the system browser only when a person intentionally requests one, through a native allowlist. The exact present and future boundaries are described in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 ## Contributing
 

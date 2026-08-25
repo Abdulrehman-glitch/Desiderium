@@ -1,10 +1,12 @@
+import type { ImageSamples } from './image-sampling';
+
 export interface RgbColor {
   readonly red: number;
   readonly green: number;
   readonly blue: number;
 }
 
-export interface AdaptiveTheme {
+export interface AdaptiveZoneTheme {
   readonly tone: 'light' | 'dark';
   readonly foreground: '#f2efe7' | '#17191a';
   readonly mutedForeground: string;
@@ -13,13 +15,22 @@ export interface AdaptiveTheme {
   readonly surfaceColor: '8 9 10' | '255 255 255';
   readonly surfaceOpacity: number;
   readonly borderColor: string;
+}
+
+export interface AdaptiveTheme extends AdaptiveZoneTheme {
   readonly ambientColor: string;
+  readonly zones: {
+    readonly topLeft: AdaptiveZoneTheme;
+    readonly topRight: AdaptiveZoneTheme;
+    readonly bottomLeft: AdaptiveZoneTheme;
+    readonly bottomRight: AdaptiveZoneTheme;
+  };
 }
 
 const BONE: RgbColor = { red: 242, green: 239, blue: 231 };
 const INK: RgbColor = { red: 23, green: 25, blue: 26 };
 
-const FALLBACK_THEME: AdaptiveTheme = {
+const FALLBACK_ZONE: AdaptiveZoneTheme = {
   tone: 'light',
   foreground: '#f2efe7',
   mutedForeground: 'rgba(242, 239, 231, 0.72)',
@@ -28,7 +39,17 @@ const FALLBACK_THEME: AdaptiveTheme = {
   surfaceColor: '8 9 10',
   surfaceOpacity: 0.42,
   borderColor: 'rgba(242, 239, 231, 0.24)',
+};
+
+const FALLBACK_THEME: AdaptiveTheme = {
+  ...FALLBACK_ZONE,
   ambientColor: 'rgb(18 20 20)',
+  zones: {
+    topLeft: FALLBACK_ZONE,
+    topRight: FALLBACK_ZONE,
+    bottomLeft: FALLBACK_ZONE,
+    bottomRight: FALLBACK_ZONE,
+  },
 };
 
 function linearChannel(channel: number): number {
@@ -58,11 +79,7 @@ function clamp(value: number, minimum: number, maximum: number): number {
   return Math.min(maximum, Math.max(minimum, value));
 }
 
-export function deriveAdaptiveTheme(samples: readonly RgbColor[]): AdaptiveTheme {
-  if (samples.length === 0) {
-    return FALLBACK_THEME;
-  }
-
+function averageColor(samples: readonly RgbColor[]): RgbColor {
   const average = samples.reduce(
     (total, sample) => ({
       red: total.red + sample.red / samples.length,
@@ -71,16 +88,60 @@ export function deriveAdaptiveTheme(samples: readonly RgbColor[]): AdaptiveTheme
     }),
     { red: 0, green: 0, blue: 0 },
   );
+  return average;
+}
+
+function composite(sample: RgbColor, scrim: RgbColor, opacity: number): RgbColor {
+  return {
+    red: sample.red * (1 - opacity) + scrim.red * opacity,
+    green: sample.green * (1 - opacity) + scrim.green * opacity,
+    blue: sample.blue * (1 - opacity) + scrim.blue * opacity,
+  };
+}
+
+function localScrimOpacity(
+  samples: readonly RgbColor[],
+  foreground: RgbColor,
+  scrim: RgbColor,
+): number {
+  for (let opacity = 0.06; opacity <= 0.56; opacity += 0.02) {
+    const contrasts = samples
+      .map((sample) => contrastRatio(foreground, composite(sample, scrim, opacity)))
+      .sort((first, second) => first - second);
+    const lowerQuintile = contrasts[Math.floor((contrasts.length - 1) * 0.2)] ?? 0;
+    if (lowerQuintile >= 4.5) {
+      return Number(opacity.toFixed(2));
+    }
+  }
+
+  return 0.56;
+}
+
+function deriveZoneTheme(samples: readonly RgbColor[]): AdaptiveZoneTheme {
+  if (samples.length === 0) {
+    return FALLBACK_ZONE;
+  }
+
   const luminances = samples.map(relativeLuminance);
   const averageLuminance = luminances.reduce((total, value) => total + value, 0) / samples.length;
   const variance =
     luminances.reduce((total, value) => total + Math.pow(value - averageLuminance, 2), 0) /
     samples.length;
   const visualVariation = Math.sqrt(variance);
-  const useLightForeground = contrastRatio(BONE, average) >= contrastRatio(INK, average);
-  const scrimOpacity = Number(clamp(0.08 + visualVariation * 0.34, 0.08, 0.3).toFixed(2));
-  const surfaceOpacity = Number(clamp(0.2 + visualVariation * 0.36, 0.2, 0.4).toFixed(2));
-  const ambientColor = `rgb(${String(roundChannel(average.red))} ${String(roundChannel(average.green))} ${String(roundChannel(average.blue))})`;
+  const lightScore =
+    samples.reduce((total, sample) => total + contrastRatio(BONE, sample), 0) / samples.length;
+  const darkScore =
+    samples.reduce((total, sample) => total + contrastRatio(INK, sample), 0) / samples.length;
+  const useLightForeground = lightScore >= darkScore;
+  const foreground = useLightForeground ? BONE : INK;
+  const scrim = useLightForeground
+    ? { red: 0, green: 0, blue: 0 }
+    : { red: 255, green: 255, blue: 255 };
+  const requiredOpacity = localScrimOpacity(samples, foreground, scrim);
+  const scrimOpacity = Number(
+    clamp(Math.max(requiredOpacity, 0.06 + visualVariation * 0.12), 0.06, 0.56).toFixed(2),
+  );
+  const surfaceOpacity = Number(clamp(scrimOpacity + 0.14, 0.28, 0.7).toFixed(2));
 
   if (useLightForeground) {
     return {
@@ -92,7 +153,6 @@ export function deriveAdaptiveTheme(samples: readonly RgbColor[]): AdaptiveTheme
       surfaceColor: '8 9 10',
       surfaceOpacity,
       borderColor: 'rgba(242, 239, 231, 0.24)',
-      ambientColor,
     };
   }
 
@@ -105,7 +165,42 @@ export function deriveAdaptiveTheme(samples: readonly RgbColor[]): AdaptiveTheme
     surfaceColor: '255 255 255',
     surfaceOpacity,
     borderColor: 'rgba(23, 25, 26, 0.24)',
-    ambientColor,
+  };
+}
+
+function normalizeSamples(samples: readonly RgbColor[] | ImageSamples): ImageSamples {
+  if (!('all' in samples)) {
+    return {
+      all: samples,
+      topLeft: samples,
+      topRight: samples,
+      bottomLeft: samples,
+      bottomRight: samples,
+    };
+  }
+  return samples;
+}
+
+export function deriveAdaptiveTheme(samples: readonly RgbColor[] | ImageSamples): AdaptiveTheme {
+  const imageSamples = normalizeSamples(samples);
+  if (imageSamples.all.length === 0) {
+    return FALLBACK_THEME;
+  }
+
+  const average = averageColor(imageSamples.all);
+  const overall = deriveZoneTheme(imageSamples.all);
+  const zoneOrOverall = (zone: readonly RgbColor[]) =>
+    zone.length === 0 ? overall : deriveZoneTheme(zone);
+
+  return {
+    ...overall,
+    ambientColor: `rgb(${String(roundChannel(average.red))} ${String(roundChannel(average.green))} ${String(roundChannel(average.blue))})`,
+    zones: {
+      topLeft: zoneOrOverall(imageSamples.topLeft),
+      topRight: zoneOrOverall(imageSamples.topRight),
+      bottomLeft: zoneOrOverall(imageSamples.bottomLeft),
+      bottomRight: zoneOrOverall(imageSamples.bottomRight),
+    },
   };
 }
 

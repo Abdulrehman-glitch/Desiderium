@@ -49,6 +49,16 @@ export function PoetryIcon(props: IconProps) {
   );
 }
 
+export function LibraryIcon(props: IconProps) {
+  return (
+    <IconFrame {...props}>
+      <path d="M5 5.2h13.8v13.6H5z" />
+      <path d="M8.2 2.8h13v13.6M7.5 15.5l3.7-3.8 2.7 2.6 1.8-1.8 2.1 2.2" />
+      <circle cx="14.9" cy="8.8" r="1.15" />
+    </IconFrame>
+  );
+}
+
 export function ArrowIcon(props: IconProps) {
   return (
     <IconFrame {...props}>

@@ -7,6 +7,25 @@
   --memory-surface-opacity: 0.42;
   --memory-border: rgba(242, 239, 231, 0.24);
   --memory-ambient: rgb(18 20 20);
+  --memory-tl-foreground: #f2efe7;
+  --memory-tl-scrim: 0 0 0;
+  --memory-tl-scrim-opacity: 0.32;
+  --memory-tr-foreground: #f2efe7;
+  --memory-tr-scrim: 0 0 0;
+  --memory-tr-scrim-opacity: 0.32;
+  --memory-tr-surface: 8 9 10;
+  --memory-tr-surface-opacity: 0.42;
+  --memory-tr-border: rgba(242, 239, 231, 0.24);
+  --memory-bl-foreground: #f2efe7;
+  --memory-bl-muted: rgba(242, 239, 231, 0.72);
+  --memory-bl-scrim: 0 0 0;
+  --memory-bl-scrim-opacity: 0.32;
+  --memory-br-foreground: #f2efe7;
+  --memory-br-scrim: 0 0 0;
+  --memory-br-scrim-opacity: 0.32;
+  --memory-br-surface: 8 9 10;
+  --memory-br-surface-opacity: 0.42;
+  --memory-br-border: rgba(242, 239, 231, 0.24);
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -47,7 +66,7 @@
   background:
     radial-gradient(circle at 78% 18%, transparent 0 28%, rgb(8 9 10 / 0.12) 72%),
     var(--memory-ambient);
-  opacity: 0.34;
+  opacity: 0.18;
   mix-blend-mode: color;
   pointer-events: none;
 }
@@ -55,13 +74,26 @@
 .memory-environment__veil {
   z-index: -1;
   background:
-    linear-gradient(
-      90deg,
-      rgb(var(--memory-scrim) / var(--memory-scrim-opacity)) 0%,
-      rgb(var(--memory-scrim) / calc(var(--memory-scrim-opacity) * 0.54)) 34%,
-      transparent 68%
+    radial-gradient(
+      ellipse at 0 0,
+      rgb(var(--memory-tl-scrim) / var(--memory-tl-scrim-opacity)) 0,
+      transparent 46%
     ),
-    linear-gradient(0deg, rgb(var(--memory-scrim) / 0.2) 0%, transparent 32%);
+    radial-gradient(
+      ellipse at 100% 0,
+      rgb(var(--memory-tr-scrim) / var(--memory-tr-scrim-opacity)) 0,
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 0 100%,
+      rgb(var(--memory-bl-scrim) / var(--memory-bl-scrim-opacity)) 0,
+      transparent 46%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgb(var(--memory-br-scrim) / var(--memory-br-scrim-opacity)) 0,
+      transparent 42%
+    );
   pointer-events: none;
   transition: background 600ms ease;
 }
@@ -87,6 +119,7 @@
 }
 
 .memory-environment__wordmark {
+  color: var(--memory-tl-foreground);
   font-family: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   font-size: clamp(1.1rem, 1.6vw, 1.45rem);
   letter-spacing: 0.055em;
@@ -101,10 +134,13 @@
   justify-content: center;
   gap: 0.62rem;
   padding: 0.6rem;
-  border: 1px solid var(--memory-border);
+  border: 1px solid var(--action-border, var(--memory-border));
   border-radius: 0.55rem;
-  color: var(--memory-foreground);
-  background: rgb(var(--memory-surface) / var(--memory-surface-opacity));
+  color: var(--action-foreground, var(--memory-foreground));
+  background: rgb(
+    var(--action-surface, var(--memory-surface)) /
+      var(--action-surface-opacity, var(--memory-surface-opacity))
+  );
   box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
   backdrop-filter: blur(12px) saturate(0.82);
   cursor: pointer;
@@ -112,6 +148,26 @@
     transform 180ms ease,
     background-color 180ms ease,
     border-color 180ms ease;
+}
+
+.memory-environment__header .quiet-action {
+  --action-border: var(--memory-tr-border);
+  --action-foreground: var(--memory-tr-foreground);
+  --action-surface: var(--memory-tr-surface);
+  --action-surface-opacity: var(--memory-tr-surface-opacity);
+}
+
+.memory-environment__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.memory-environment__footer .quiet-action {
+  --action-border: var(--memory-br-border);
+  --action-foreground: var(--memory-br-foreground);
+  --action-surface: var(--memory-br-surface);
+  --action-surface-opacity: var(--memory-br-surface-opacity);
 }
 
 .quiet-action svg,
@@ -164,14 +220,6 @@
   pointer-events: none;
 }
 
-.memory-empty__eyebrow {
-  margin: 0 0 1.15rem;
-  color: #c88c62;
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-
 .memory-empty h1 {
   max-width: 13ch;
   margin: 0;
@@ -182,7 +230,7 @@
   line-height: 0.92;
 }
 
-.memory-empty > p:not(.memory-empty__eyebrow) {
+.memory-empty > p {
   max-width: 33rem;
   margin: 1.6rem 0 0;
   color: #a9afac;
@@ -211,7 +259,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  color: var(--memory-muted);
+  color: var(--memory-bl-muted);
   font-size: 0.72rem;
   letter-spacing: 0.045em;
   text-shadow: 0 1px 12px rgb(0 0 0 / 0.24);
@@ -235,22 +283,6 @@
   font-size: 0.82rem;
   letter-spacing: 0.09em;
   transform: translate(-50%, -50%);
-}
-
-.memory-environment__loading span {
-  width: 3.2rem;
-  height: 1px;
-  overflow: hidden;
-  background: rgb(242 239 231 / 0.18);
-}
-
-.memory-environment__loading span::after {
-  display: block;
-  width: 46%;
-  height: 100%;
-  background: #c88c62;
-  content: '';
-  animation: listening 1.4s ease-in-out infinite;
 }
 
 .memory-problem p {
@@ -318,17 +350,6 @@
   }
 }
 
-@keyframes listening {
-  0%,
-  100% {
-    transform: translateX(-110%);
-  }
-
-  50% {
-    transform: translateX(220%);
-  }
-}
-
 @media (max-width: 620px) {
   .memory-environment__footer {
     align-items: center;
@@ -359,8 +380,7 @@
   }
 
   .memory-environment__image,
-  .memory-environment__image img,
-  .memory-environment__loading span::after {
+  .memory-environment__image img {
     animation: none;
   }
 }
